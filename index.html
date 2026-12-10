@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="A simple 30-day repayment tracker.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Payment Tracker</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#172033;background:#f3f5f9}
+*{box-sizing:border-box}body{margin:0;padding:18px 14px 40px}.wrap{max-width:560px;margin:auto}
+header{padding:10px 2px 18px}h1{font-size:25px;margin:0 0 5px}.muted{color:#687386;font-size:13px}
+.panel{background:white;border:1px solid #e5e9f0;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 3px 12px #1720330a}
+.big{font-size:32px;font-weight:750;letter-spacing:-1px;color:#13834a;margin:3px 0}
+.progress{height:10px;background:#e8edf2;border-radius:20px;overflow:hidden;margin:12px 0 7px}.bar{height:100%;width:0;background:#16a36a;transition:width .2s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f6f8fb;border-radius:13px;padding:12px}.stat small{display:block;color:#687386}.stat strong{font-size:21px}
+label{font-size:14px;font-weight:600}input[type=date]{display:block;width:100%;padding:11px;border:1px solid #d8dee8;border-radius:10px;margin-top:7px;font:inherit}
+.row{display:flex;align-items:center;gap:12px;padding:12px 3px;border-bottom:1px solid #edf0f4}.row:last-child{border:0}.row input{width:21px;height:21px;accent-color:#15945b}.day{flex:1}.day b{display:block}.day small{color:#748094}.amount{text-align:right;font-weight:700}.status{font-size:12px;color:#7b8493;font-weight:500}.done .status{color:#13834a}
+button{border:0;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}.secondary{background:#edf1f6;color:#253047}.danger{background:#fff0f0;color:#b42318}.actions{display:flex;gap:9px;margin-top:12px}.actions button{flex:1}.note{font-size:12px;line-height:1.5;color:#687386}.complete{text-align:center;color:#13834a;font-weight:700;padding:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>💰 Payment Tracker</h1><div class="muted">Track your friend's 30-day repayment</div></header>
+<section class="panel">
+  <div class="muted">Total received</div><div class="big" id="received">₹0</div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="muted" id="count">0 of 30 payments received · 0%</div>
+  <div class="stats" style="margin-top:15px">
+    <div class="stat"><small>Received</small><strong id="received2">₹0</strong></div>
+    <div class="stat"><small>Still due</small><strong id="remaining">₹11,000</strong></div>
+  </div>
+</section>
+<section class="panel">
+  <label for="start">First payment date</label>
+  <input type="date" id="start" value="2026-12-10">
+  <p class="note">Change this date if the repayment schedule starts on a different day. Your checked payments will stay saved.</p>
+</section>
+<section class="panel">
+  <div style="font-weight:700;margin-bottom:5px">Daily payments</div>
+  <div class="muted" style="margin-bottom:7px">Tick a day only after you have actually received the payment.</div>
+  <div id="days"></div>
+  <div id="complete" class="complete" hidden>✓ All ₹11,000 received. Repayment complete!</div>
+  <div class="actions">
+    <button class="secondary" id="export">Download backup</button>
+    <button class="danger" id="reset">Reset tracker</button>
+  </div>
+</section>
+<p class="note">Your progress is saved in this browser on this device. Clearing browser data or changing browsers may erase it, so download a backup occasionally.</p>
+</div>
+<script>
+const TOTAL=11000, KEY='friend-payment-tracker-v1';
+let state={paid:[],start:'2026-12-10'};
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.paid)){state={...state,...saved}}}catch(e){}
+const $=id=>document.getElementById(id);
+const money=n=>'₹'+n.toLocaleString('en-IN');
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function dateAt(i){const [y,m,d]=state.start.split('-').map(Number);const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+i);return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+function render(){
+ $('start').value=state.start;
+ const received=state.paid.reduce((s,i)=>s+(i===29?850:350),0),left=TOTAL-received;
+ $('received').textContent=money(received);$('received2').textContent=money(received);$('remaining').textContent=money(left);
+ $('bar').style.width=(received/TOTAL*100)+'%';
+ $('count').textContent=`${state.paid.length} of 30 payments received · ${Math.round(received/TOTAL*100)}%`;
+ $('complete').hidden=left!==0;
+ $('days').innerHTML='';
+ for(let i=0;i<30;i++){
+  const checked=state.paid.includes(i),row=document.createElement('label');row.className='row'+(checked?' done':'');
+  const cb=document.createElement('input');cb.type='checkbox';cb.checked=checked;cb.setAttribute('aria-label',`Day ${i+1} received`);
+  cb.addEventListener('change',()=>{state.paid=cb.checked?[...state.paid,i]:state.paid.filter(x=>x!==i);save()});
+  const day=document.createElement('span');day.className='day';
+  const b=document.createElement('b');b.textContent=`Day ${String(i+1).padStart(2,'0')}`;
+  const small=document.createElement('small');small.textContent=dateAt(i);day.append(b,small);
+  const amt=document.createElement('span');amt.className='amount';amt.innerHTML=`${money(i===29?850:350)}<div class="status">${checked?'Received':'Pending'}</div>`;
+  row.append(cb,day,amt);$('days').append(row);
+ }
+}
+$('start').addEventListener('change',e=>{state.start=e.target.value||'2026-12-10';save()});
+$('reset').addEventListener('click',()=>{if(confirm('Clear all checked payments? This cannot be undone unless you have a backup.')){state.paid=[];save()}});
+$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='payment-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)});
+render();
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body></html>
