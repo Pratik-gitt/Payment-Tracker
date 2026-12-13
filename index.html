@@ -4,87 +4,303 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#111827">
-<meta name="description" content="A simple 30-day repayment tracker.">
+<meta name="description" content="A simple multi-customer payment tracker.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Payment Tracker</title>
 <style>
 :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#172033;background:#f3f5f9}
-*{box-sizing:border-box}body{margin:0;padding:18px 14px 40px}.wrap{max-width:560px;margin:auto}
-header{padding:10px 2px 18px}h1{font-size:25px;margin:0 0 5px}.muted{color:#687386;font-size:13px}
+*{box-sizing:border-box}
+body{margin:0;padding:18px 14px 40px}
+.wrap{max-width:560px;margin:auto}
+header{padding:10px 2px 18px}
+h1{font-size:25px;margin:0 0 5px}
+.muted{color:#687386;font-size:13px}
 .panel{background:white;border:1px solid #e5e9f0;border-radius:18px;padding:17px;margin:12px 0;box-shadow:0 3px 12px #1720330a}
 .big{font-size:32px;font-weight:750;letter-spacing:-1px;color:#13834a;margin:3px 0}
-.progress{height:10px;background:#e8edf2;border-radius:20px;overflow:hidden;margin:12px 0 7px}.bar{height:100%;width:0;background:#16a36a;transition:width .2s}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#f6f8fb;border-radius:13px;padding:12px}.stat small{display:block;color:#687386}.stat strong{font-size:21px}
-label{font-size:14px;font-weight:600}input[type=date]{display:block;width:100%;padding:11px;border:1px solid #d8dee8;border-radius:10px;margin-top:7px;font:inherit}
-.row{display:flex;align-items:center;gap:12px;padding:12px 3px;border-bottom:1px solid #edf0f4}.row:last-child{border:0}.row input{width:21px;height:21px;accent-color:#15945b}.day{flex:1}.day b{display:block}.day small{color:#748094}.amount{text-align:right;font-weight:700}.status{font-size:12px;color:#7b8493;font-weight:500}.done .status{color:#13834a}
-button{border:0;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}.secondary{background:#edf1f6;color:#253047}.danger{background:#fff0f0;color:#b42318}.actions{display:flex;gap:9px;margin-top:12px}.actions button{flex:1}.note{font-size:12px;line-height:1.5;color:#687386}.complete{text-align:center;color:#13834a;font-weight:700;padding:12px}
+.progress{height:10px;background:#e8edf2;border-radius:20px;overflow:hidden;margin:12px 0 7px}
+.bar{height:100%;width:0;background:#16a36a;transition:width .2s}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#f6f8fb;border-radius:13px;padding:12px}
+.stat small{display:block;color:#687386}
+.stat strong{font-size:21px}
+label{font-size:14px;font-weight:600}
+input[type=date],input[type=text],input[type=tel],input[type=number]{display:block;width:100%;padding:11px;border:1px solid #d8dee8;border-radius:10px;margin-top:7px;font:inherit;background:white;color:#172033}
+.row{display:flex;align-items:center;gap:12px;padding:12px 3px;border-bottom:1px solid #edf0f4}
+.row:last-child{border:0}
+.row input[type=checkbox]{width:21px;height:21px;accent-color:#15945b;flex:0 0 auto}
+.day{flex:1;min-width:0}
+.day b{display:block}
+.day small{color:#748094}
+.amount{text-align:right;font-weight:700;white-space:nowrap}
+.status{font-size:12px;color:#7b8493;font-weight:500}
+.done .status{color:#13834a}
+button{border:0;border-radius:11px;padding:12px 14px;font:600 14px system-ui;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.primary{background:#13834a;color:white}
+.secondary{background:#edf1f6;color:#253047}
+.danger{background:#fff0f0;color:#b42318}
+.actions{display:flex;gap:9px;margin-top:12px}
+.actions button{flex:1}
+.note{font-size:12px;line-height:1.5;color:#687386}
+.complete{text-align:center;color:#13834a;font-weight:700;padding:12px}
+.top-actions{display:flex;gap:9px;margin:12px 0}
+.top-actions button{flex:1}
+.customer-list{display:grid;gap:9px;margin-top:12px}
+.customer-card{width:100%;text-align:left;background:#f7f9fc;border:1px solid #e7ebf1;padding:13px;border-radius:13px;color:#172033;display:flex;align-items:center;gap:10px}
+.customer-card.active{border-color:#15945b;background:#f0faf4}
+.customer-info{flex:1;min-width:0}
+.customer-info b{display:block;font-size:15px;overflow-wrap:anywhere}
+.customer-info small{display:block;color:#687386;font-size:12px;margin-top:3px}
+.pill{font-size:11px;font-weight:700;padding:5px 8px;border-radius:20px;background:#e8edf2;color:#5d6878;white-space:nowrap}
+.pill.done-pill{background:#e7f7ed;color:#13834a}
+.section-title{font-weight:700;margin-bottom:5px}
+.hidden{display:none!important}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+.field label{display:block}
+.modal-backdrop{position:fixed;inset:0;background:#10182880;display:flex;align-items:flex-end;justify-content:center;padding:14px;z-index:10}
+.modal{width:100%;max-width:560px;background:white;border-radius:20px;padding:19px;max-height:90vh;overflow:auto;box-shadow:0 15px 50px #0003}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+.modal-head h2{font-size:19px;margin:0}
+.close{background:#edf1f6;color:#253047;padding:7px 11px}
+@media(min-width:520px){.modal-backdrop{align-items:center}}
+@media(max-width:380px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.big{font-size:28px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><h1>💰 Payment Tracker</h1><div class="muted">Track your friend's 30-day repayment</div></header>
-<section class="panel">
-  <div class="muted">Total received</div><div class="big" id="received">₹0</div>
-  <div class="progress"><div class="bar" id="bar"></div></div>
-  <div class="muted" id="count">0 of 30 payments received · 0%</div>
-  <div class="stats" style="margin-top:15px">
-    <div class="stat"><small>Received</small><strong id="received2">₹0</strong></div>
-    <div class="stat"><small>Still due</small><strong id="remaining">₹11,000</strong></div>
-  </div>
-</section>
-<section class="panel">
-  <label for="start">First payment date</label>
-  <input type="date" id="start" value="2026-12-10">
-  <p class="note">Change this date if the repayment schedule starts on a different day. Your checked payments will stay saved.</p>
-</section>
-<section class="panel">
-  <div style="font-weight:700;margin-bottom:5px">Daily payments</div>
-  <div class="muted" style="margin-bottom:7px">Tick a day only after you have actually received the payment.</div>
-  <div id="days"></div>
-  <div id="complete" class="complete" hidden>✓ All ₹11,000 received. Repayment complete!</div>
-  <div class="actions">
-    <button class="secondary" id="export">Download backup</button>
-    <button class="danger" id="reset">Reset tracker</button>
-  </div>
-</section>
-<p class="note">Your progress is saved in this browser on this device. Clearing browser data or changing browsers may erase it, so download a backup occasionally.</p>
+  <header>
+    <h1>💰 Payment Tracker</h1>
+    <div class="muted">Manage and track every customer's repayments</div>
+  </header>
+
+  <section class="panel">
+    <div class="section-title">Customers</div>
+    <div class="muted" id="customerCount">0 customers added</div>
+    <div class="top-actions">
+      <button class="primary" id="addCustomer">＋ Add Customer</button>
+      <button class="secondary" id="backupAll">Download backup</button>
+    </div>
+    <div id="customers" class="customer-list"></div>
+    <p class="note" id="emptyMessage">Add a customer to start tracking their repayments.</p>
+  </section>
+
+  <main id="tracker" class="hidden">
+    <header style="padding:5px 2px 8px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <div>
+          <h2 id="activeName" style="font-size:21px;margin:0 0 4px"></h2>
+          <div class="muted" id="activeMeta"></div>
+        </div>
+        <button class="secondary" id="editCustomer">Edit</button>
+      </div>
+    </header>
+
+    <section class="panel">
+      <div class="muted">Total received</div>
+      <div class="big" id="received">₹0</div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div class="muted" id="count">0 payments received · 0%</div>
+      <div class="stats" style="margin-top:15px">
+        <div class="stat"><small>Received</small><strong id="received2">₹0</strong></div>
+        <div class="stat"><small>Still due</small><strong id="remaining">₹0</strong></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <label for="start">First payment date</label>
+      <input type="date" id="start">
+      <p class="note">Change this date if the repayment schedule starts on a different day. Your checked payments will stay saved.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title">Daily payments</div>
+      <div class="muted" style="margin-bottom:7px">Tick a day only after you have actually received the payment.</div>
+      <div id="days"></div>
+      <div id="complete" class="complete hidden">✓ Repayment complete!</div>
+      <div class="actions">
+        <button class="secondary" id="exportCustomer">Customer backup</button>
+        <button class="danger" id="deleteCustomer">Delete customer</button>
+      </div>
+    </section>
+  </main>
+
+  <p class="note">Your customer records are saved in this browser on this device. Download a backup regularly. Clearing browser data or changing devices may erase records.</p>
 </div>
+
+<div id="modalRoot" class="hidden"></div>
+
 <script>
-const TOTAL=11000, KEY='friend-payment-tracker-v1';
-let state={paid:[],start:'2026-12-10'};
-try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.paid)){state={...state,...saved}}}catch(e){}
-const $=id=>document.getElementById(id);
-const money=n=>'₹'+n.toLocaleString('en-IN');
-function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
-function dateAt(i){const [y,m,d]=state.start.split('-').map(Number);const dt=new Date(y,m-1,d);dt.setDate(dt.getDate()+i);return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
-function render(){
- $('start').value=state.start;
- const received=state.paid.reduce((s,i)=>s+(i===29?850:350),0),left=TOTAL-received;
- $('received').textContent=money(received);$('received2').textContent=money(received);$('remaining').textContent=money(left);
- $('bar').style.width=(received/TOTAL*100)+'%';
- $('count').textContent=`${state.paid.length} of 30 payments received · ${Math.round(received/TOTAL*100)}%`;
- $('complete').hidden=left!==0;
- $('days').innerHTML='';
- for(let i=0;i<30;i++){
-  const checked=state.paid.includes(i),row=document.createElement('label');row.className='row'+(checked?' done':'');
-  const cb=document.createElement('input');cb.type='checkbox';cb.checked=checked;cb.setAttribute('aria-label',`Day ${i+1} received`);
-  cb.addEventListener('change',()=>{state.paid=cb.checked?[...state.paid,i]:state.paid.filter(x=>x!==i);save()});
-  const day=document.createElement('span');day.className='day';
-  const b=document.createElement('b');b.textContent=`Day ${String(i+1).padStart(2,'0')}`;
-  const small=document.createElement('small');small.textContent=dateAt(i);day.append(b,small);
-  const amt=document.createElement('span');amt.className='amount';amt.innerHTML=`${money(i===29?850:350)}<div class="status">${checked?'Received':'Pending'}</div>`;
-  row.append(cb,day,amt);$('days').append(row);
- }
+const STORAGE_KEY = 'payment-tracker-customers-v1';
+const LEGACY_KEY = 'friend-payment-tracker-v1';
+const $ = id => document.getElementById(id);
+const money = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+let customers = [];
+let activeId = null;
+
+function makeId(){ return 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function daysFor(c){ return Math.ceil(c.total / c.daily); }
+function amountFor(c, i){ return Math.min(c.daily, c.total - c.daily * i); }
+function paidTotal(c){ return c.paid.reduce((sum, i) => sum + amountFor(c, i), 0); }
+function remaining(c){ return Math.max(0, c.total - paidTotal(c)); }
+function dateAt(start, i){
+  const [y,m,d] = start.split('-').map(Number);
+  const dt = new Date(y,m-1,d); dt.setDate(dt.getDate()+i);
+  return dt.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
 }
-$('start').addEventListener('change',e=>{state.start=e.target.value||'2026-12-10';save()});
-$('reset').addEventListener('click',()=>{if(confirm('Clear all checked payments? This cannot be undone unless you have a backup.')){state.paid=[];save()}});
-$('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='payment-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)});
-render();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+  renderCustomers();
+  renderTracker();
+}
+function load(){
+  let saved = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if(Array.isArray(saved)) customers = saved;
+  } catch(e) { customers = []; }
+
+  // Migrate only when the new customer store has never been created.
+  // This prevents deleted customers from reappearing on the next launch.
+  if(saved === null){
+    try {
+      const old = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
+      if(old && Array.isArray(old.paid)){
+        customers.push({
+          id: makeId(), name: 'Existing customer', phone: '',
+          total: 11000, daily: 350, start: old.start || '2026-12-10',
+          paid: old.paid.filter(n => Number.isInteger(n) && n >= 0 && n < 30)
+        });
+      }
+    } catch(e) {}
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(customers));
+  }
+  activeId = customers[0]?.id || null;
+}
+function activeCustomer(){ return customers.find(c => c.id === activeId) || null; }
+
+function renderCustomers(){
+  $('customerCount').textContent = `${customers.length} customer${customers.length===1?'':'s'} added`;
+  $('customers').innerHTML = '';
+  $('emptyMessage').classList.toggle('hidden', customers.length > 0);
+  customers.forEach(c => {
+    const card = document.createElement('button');
+    card.className = 'customer-card' + (c.id === activeId ? ' active' : '');
+    const info = document.createElement('span'); info.className = 'customer-info';
+    const name = document.createElement('b'); name.textContent = c.name;
+    const meta = document.createElement('small');
+    meta.textContent = `${money(paidTotal(c))} received · ${money(remaining(c))} due`;
+    info.append(name, meta);
+    const pill = document.createElement('span');
+    pill.className = 'pill' + (remaining(c)===0 ? ' done-pill' : '');
+    pill.textContent = remaining(c)===0 ? 'Completed' : 'Active';
+    card.append(info, pill);
+    card.addEventListener('click', () => { activeId = c.id; renderCustomers(); renderTracker(); });
+    $('customers').append(card);
   });
 }
+function renderTracker(){
+  const c = activeCustomer();
+  $('tracker').classList.toggle('hidden', !c);
+  if(!c) return;
+  const countDays = daysFor(c), received = paidTotal(c), left = remaining(c);
+  $('activeName').textContent = c.name;
+  $('activeMeta').textContent = `${money(c.total)} total · ${money(c.daily)} per day${c.phone ? ' · '+c.phone : ''}`;
+  $('start').value = c.start;
+  $('received').textContent = money(received);
+  $('received2').textContent = money(received);
+  $('remaining').textContent = money(left);
+  $('bar').style.width = Math.min(100, received/c.total*100) + '%';
+  $('count').textContent = `${c.paid.length} of ${countDays} payments received · ${Math.round(received/c.total*100)}%`;
+  $('complete').classList.toggle('hidden', left !== 0);
+  $('days').innerHTML = '';
+  for(let i=0;i<countDays;i++){
+    const checked = c.paid.includes(i);
+    const row = document.createElement('label'); row.className = 'row' + (checked?' done':'');
+    const cb = document.createElement('input'); cb.type='checkbox'; cb.checked=checked;
+    cb.setAttribute('aria-label', `Day ${i+1} received`);
+    cb.addEventListener('change', () => {
+      const current = activeCustomer(); if(!current) return;
+      current.paid = cb.checked ? [...current.paid, i] : current.paid.filter(x => x !== i);
+      current.paid.sort((a,b)=>a-b); save();
+    });
+    const day = document.createElement('span'); day.className='day';
+    const b = document.createElement('b'); b.textContent=`Day ${String(i+1).padStart(2,'0')}`;
+    const small = document.createElement('small'); small.textContent=dateAt(c.start,i);
+    day.append(b,small);
+    const amt = document.createElement('span'); amt.className='amount';
+    const status = document.createElement('div'); status.className='status'; status.textContent=checked?'Received':'Pending';
+    amt.append(document.createTextNode(money(amountFor(c,i))),status);
+    row.append(cb,day,amt); $('days').append(row);
+  }
+}
+function openForm(customer=null){
+  const editing = !!customer;
+  const root = $('modalRoot');
+  root.classList.remove('hidden');
+  root.innerHTML = `
+    <div class="modal-backdrop">
+      <form class="modal" id="customerForm">
+        <div class="modal-head"><h2>${editing?'Edit customer':'Add new customer'}</h2><button type="button" class="close" id="closeModal">✕</button></div>
+        <div class="form-grid">
+          <div class="field full"><label for="custName">Customer name *</label><input id="custName" type="text" maxlength="70" required placeholder="Enter customer name"></div>
+          <div class="field full"><label for="custPhone">Phone number (optional)</label><input id="custPhone" type="tel" maxlength="20" placeholder="Enter phone number"></div>
+          <div class="field"><label for="custTotal">Total loan amount (₹) *</label><input id="custTotal" type="number" min="1" step="1" required placeholder="11000"></div>
+          <div class="field"><label for="custDaily">Daily payment (₹) *</label><input id="custDaily" type="number" min="1" step="1" required placeholder="350"></div>
+          <div class="field full"><label for="custStart">First payment date *</label><input id="custStart" type="date" required></div>
+        </div>
+        <p class="note">The app calculates the number of days automatically. The final payment is adjusted so the total matches the loan amount exactly.</p>
+        <div class="actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button type="submit" class="primary">${editing?'Save changes':'Add customer'}</button></div>
+      </form>
+    </div>`;
+  $('custName').value = customer?.name || '';
+  $('custPhone').value = customer?.phone || '';
+  $('custTotal').value = customer?.total ?? 11000;
+  $('custDaily').value = customer?.daily ?? 350;
+  $('custStart').value = customer?.start || new Date().toISOString().slice(0,10);
+  const close = () => { root.classList.add('hidden'); root.innerHTML=''; };
+  $('closeModal').addEventListener('click',close);
+  $('cancelModal').addEventListener('click',close);
+  $('customerForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const name=$('custName').value.trim(), phone=$('custPhone').value.trim();
+    const total=Number($('custTotal').value), daily=Number($('custDaily').value), start=$('custStart').value;
+    if(!name || !Number.isFinite(total) || !Number.isFinite(daily) || total<=0 || daily<=0 || !start){alert('Please enter valid customer and payment details.');return;}
+    if(editing){
+      const oldTotal=customer.total;
+      customer.name=name; customer.phone=phone; customer.total=total; customer.daily=daily; customer.start=start;
+      if(total!==oldTotal) customer.paid = customer.paid.filter(i=>i<daysFor(customer));
+    } else {
+      const fresh={id:makeId(),name,phone,total,daily,start,paid:[]};
+      customers.unshift(fresh); activeId=fresh.id;
+    }
+    close(); save();
+  });
+}
+function downloadJSON(data, filename){
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('addCustomer').addEventListener('click',()=>openForm());
+$('editCustomer').addEventListener('click',()=>{const c=activeCustomer();if(c)openForm(c);});
+$('start').addEventListener('change',e=>{const c=activeCustomer();if(c){c.start=e.target.value||c.start;save();}});
+$('exportCustomer').addEventListener('click',()=>{const c=activeCustomer();if(c)downloadJSON(c,'payment-tracker-'+c.name.trim().replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.json');});
+$('backupAll').addEventListener('click',()=>downloadJSON({app:'Payment Tracker',version:1,customers},'payment-tracker-backup.json'));
+$('deleteCustomer').addEventListener('click',()=>{
+  const c=activeCustomer(); if(!c)return;
+  if(confirm(`Delete ${c.name} and all their payment records? This cannot be undone unless you have a backup.`)){
+    customers=customers.filter(x=>x.id!==c.id); activeId=customers[0]?.id||null; save();
+  }
+});
+load();
+renderCustomers();
+renderTracker();
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
 </script>
-</body></html>
+</body>
+</html>
